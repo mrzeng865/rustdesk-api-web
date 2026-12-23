@@ -21,9 +21,16 @@ export const useUserStore = defineStore({
     logout () {
       removeToken()
       removeCode()
+      // 清掉动态路由和已缓存的权限，避免下一个登录的账号继承上一个账号的菜单与页面
+      useRouteStore().resetRoutes()
       this.$patch({
-        name: '',
-        role: {},
+        nickname: '',
+        username: '',
+        email: '',
+        token: '',
+        role: '',
+        avatar: '',
+        route_names: [],
       })
     },
 
@@ -35,9 +42,8 @@ export const useUserStore = defineStore({
       this.$patch({
         ...userData,
       })
-      if (userData.route_names && userData.route_names.length) {
-        useRouteStore().addRoutes(userData.route_names)
-      }
+      // 即使 route_names 为空也要调用：addRoutes 内部会先清掉上一个账号残留的路由
+      useRouteStore().addRoutes(userData.route_names || [])
     },
 
     async login (form) {
@@ -61,7 +67,7 @@ export const useUserStore = defineStore({
         this.$patch({
           ...userData,
         })
-        useRouteStore().addRoutes(userData.route_names)
+        useRouteStore().addRoutes(userData.route_names || [])
         return userData
       }
       return false

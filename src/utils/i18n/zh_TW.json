@@ -342,7 +342,7 @@
     "One": "複製失敗"
   },
   "Timeout": {
-    "One": "超時"
+    "One": "逾時時長"
   },
   "AuditConnLog": {
     "One": "連線日誌"
@@ -565,5 +565,95 @@
   },
   "MultiUserToMyAddressBook": {
     "One": "地址簿集合依使用者隔離，多選使用者時只能加入各自的「我的地址簿」"
+  },
+  "DevicePolicy": {
+    "One": "設備權限"
+  },
+  "Statistic": {
+    "One": "統計面板"
+  },
+  "GlobalPolicy": {
+    "One": "全域預設策略"
+  },
+  "GroupPolicy": {
+    "One": "設備組覆蓋策略"
+  },
+  "AutoDisconnectLabel": {
+    "One": "主控端無操作一段時間後自動斷開遠控連接"
+  },
+  "HourUnit": {
+    "One": "小時"
+  },
+  "MinuteUnit": {
+    "One": "分鐘"
+  },
+  "TimeoutMinTip": {
+    "One": "逾時時長不能少於 1 分鐘"
+  },
+  "SelectGroup": {
+    "One": "請選擇設備組"
+  },
+  "Enabled": {
+    "One": "已啟用"
+  },
+  "Disabled": {
+    "One": "未啟用"
+  },
+  "PolicyEffectTip": {
+    "One": "策略透過客戶端心跳下發：有會話的設備約 3 秒內生效，閒置設備需等待下一次心跳（15–300 秒）。策略寫入的是客戶端本機設定，使用者仍可在客戶端手動改回。"
+  },
+  "CurrentConns": {
+    "One": "目前並發"
+  },
+  "TodayPeak": {
+    "One": "今日峰值並發"
+  },
+  "WeekPeak": {
+    "One": "近 7 天峰值"
+  },
+  "TodayConns": {
+    "One": "今日連接"
+  },
+  "WeekConns": {
+    "One": "近 7 天連接"
+  },
+  "MonthConns": {
+    "One": "近 30 天連接"
+  },
+  "OnlinePeers": {
+    "One": "在線 / 設備總數"
+  },
+  "ActiveUsers": {
+    "One": "活躍 / 使用者總數"
+  },
+  "ConnTrend": {
+    "One": "連接趨勢"
+  },
+  "ConcurrencyTrend": {
+    "One": "並發曲線（每小時峰值）"
+  },
+  "FromUserRank": {
+    "One": "發起遠控最多的使用者"
+  },
+  "ToDeviceRank": {
+    "One": "被遠控最多的設備"
+  },
+  "ConnCount": {
+    "One": "連接次數"
+  },
+  "Peak": {
+    "One": "峰值並發"
+  },
+  "TotalDuration": {
+    "One": "累計時長"
+  },
+  "Disconnect": {
+    "One": "斷開連接"
+  },
+  "DisconnectConfirm": {
+    "One": "確認強制斷開該連接？指令將在設備下次心跳時下發。"
+  },
+  "DisconnectSubmitted": {
+    "One": "斷開指令已提交，設備下次心跳時生效"
   }
 }

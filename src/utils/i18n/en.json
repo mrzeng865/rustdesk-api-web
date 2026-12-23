@@ -549,5 +549,95 @@
   },
   "MultiUserToMyAddressBook": {
     "One": "Address book collections are per-user. With multiple users selected, devices are added to each user's \"My Address Book\"."
+  },
+  "DevicePolicy": {
+    "One": "Device Policy"
+  },
+  "Statistic": {
+    "One": "Statistics"
+  },
+  "GlobalPolicy": {
+    "One": "Global default policy"
+  },
+  "GroupPolicy": {
+    "One": "Device group override"
+  },
+  "AutoDisconnectLabel": {
+    "One": "Auto disconnect when the controlling side is idle"
+  },
+  "HourUnit": {
+    "One": "h"
+  },
+  "MinuteUnit": {
+    "One": "min"
+  },
+  "TimeoutMinTip": {
+    "One": "Timeout must be at least 1 minute"
+  },
+  "SelectGroup": {
+    "One": "Please select a device group"
+  },
+  "Enabled": {
+    "One": "Enabled"
+  },
+  "Disabled": {
+    "One": "Disabled"
+  },
+  "PolicyEffectTip": {
+    "One": "Policies are delivered via client heartbeat: devices with an active session apply them within ~3s, idle devices wait for their next heartbeat (15-300s). Options are written to the client local config, so end users can still change them locally."
+  },
+  "CurrentConns": {
+    "One": "Current sessions"
+  },
+  "TodayPeak": {
+    "One": "Today peak"
+  },
+  "WeekPeak": {
+    "One": "7-day peak"
+  },
+  "TodayConns": {
+    "One": "Today connections"
+  },
+  "WeekConns": {
+    "One": "7-day connections"
+  },
+  "MonthConns": {
+    "One": "30-day connections"
+  },
+  "OnlinePeers": {
+    "One": "Online / devices"
+  },
+  "ActiveUsers": {
+    "One": "Active / users"
+  },
+  "ConnTrend": {
+    "One": "Connection trend"
+  },
+  "ConcurrencyTrend": {
+    "One": "Concurrency (hourly peak)"
+  },
+  "FromUserRank": {
+    "One": "Top controlling users"
+  },
+  "ToDeviceRank": {
+    "One": "Most controlled devices"
+  },
+  "ConnCount": {
+    "One": "Connections"
+  },
+  "Peak": {
+    "One": "Peak"
+  },
+  "TotalDuration": {
+    "One": "Total duration"
+  },
+  "Disconnect": {
+    "One": "Disconnect"
+  },
+  "DisconnectConfirm": {
+    "One": "Force disconnect this session? The command is delivered on the device next heartbeat."
+  },
+  "DisconnectSubmitted": {
+    "One": "Disconnect command queued, effective on next heartbeat"
   }
 }

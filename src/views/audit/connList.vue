@@ -32,8 +32,9 @@
         <el-table-column prop="uuid" label="uuid" align="center" width="120" show-overflow-tooltip/>
         <el-table-column prop="created_at" :label="T('CreatedAt')" align="center"/>
         <el-table-column :label="T('CloseTime')" prop="close_time" align="center"/>
-        <el-table-column :label="T('Actions')" align="center" width="150">
+        <el-table-column :label="T('Actions')" align="center" width="220">
           <template #default="{row}">
+            <el-button v-if="!row.close_time" type="warning" @click="disconnect(row)">{{ T('Disconnect') }}</el-button>
             <el-button type="danger" @click="del(row)">{{ T('Delete') }}</el-button>
           </template>
         </el-table-column>
@@ -53,7 +54,9 @@
 
 <script setup>
   import { onActivated, onMounted, ref, watch } from 'vue'
+  import { ElMessage, ElMessageBox } from 'element-plus'
   import { useRepositories } from '@/views/audit/reponsitories'
+  import { disconnect as disconnectConn } from '@/api/audit'
   import { T } from '@/utils/i18n'
 
   const {
@@ -81,6 +84,20 @@
       return
     }
     batchdel(multipleSelection.value)
+  }
+
+  // 强制断开：指令落库后等目标设备下次心跳下发，会话期间约 3 秒生效
+  const disconnect = async (row) => {
+    const cf = await ElMessageBox.confirm(T('DisconnectConfirm'), {
+      type: 'warning',
+    }).catch(_ => false)
+    if (!cf) {
+      return
+    }
+    const res = await disconnectConn({ row_ids: [row.id] }).catch(_ => false)
+    if (res) {
+      ElMessage.success(T('DisconnectSubmitted'))
+    }
   }
 </script>
 

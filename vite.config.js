@@ -52,6 +52,10 @@ const conf = {
               case 'element-plus':
               case '@element-plus':
                 return '_' + arr[0]
+              // 图表库只有统计面板用，单独成块，避免拖慢其他页面
+              case 'echarts':
+              case 'zrender':
+                return '_echarts'
               default :
                 return '__vendor'
             }

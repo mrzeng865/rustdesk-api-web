@@ -32,22 +32,24 @@ const constantRoutes = [
   },
 ]
 export const asyncRoutes = [
-  // {
-  //   path: '/',
-  //   name: 'Index',
-  //   redirect: '/Home',
-  //   meta: { title: '首页', icon: 'house' },
-  //   component: () => import('@/layout/index.vue'),
-  //   children: [
-  //     {
-  //       path: '/Home',
-  //       name: 'Home',
-  //       meta: { title: '首页', icon: 'house' },
-  //       component: () => import('@/views/index/index.vue'),
-  //     },
-  //
-  //   ],
-  // },
+  {
+    path: '/',
+    name: 'Index',
+    redirect: '/Home',
+    // 注意：父路由不能标 admin。普通用户的 '/' 解析到的是 My>MyInfo，
+    // 标了会让守卫把普通用户从 '/' 反复拦回 '/' 造成死循环。
+    meta: { title: 'Statistic', icon: 'DataAnalysis' },
+    component: () => import('@/layout/index.vue'),
+    children: [
+      {
+        path: '/Home',
+        name: 'Home',
+        meta: { title: 'Statistic', admin: true },
+        component: () => import('@/views/index/index.vue'),
+      },
+
+    ],
+  },
   {
     path: '/my',
     name: 'My',
@@ -123,6 +125,12 @@ export const asyncRoutes = [
         name: 'DeviceGroup',
         meta: { title: 'DeviceGroupManage', icon: 'ChatRound' /*keepAlive: true*/ },
         component: () => import('@/views/group/deviceGroupList.vue'),
+      },
+      {
+        path: 'devicePolicy',
+        name: 'DevicePolicy',
+        meta: { title: 'DevicePolicy', icon: 'Lock', admin: true },
+        component: () => import('@/views/device_policy/index.vue'),
       },
       {
         path: 'index',

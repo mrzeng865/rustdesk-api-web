@@ -45,3 +45,11 @@ export function fileBatchDelete (data) {
     data,
   })
 }
+
+export function disconnect (data) {
+  return request({
+    url: '/audit_conn/disconnect',
+    method: 'post',
+    data,
+  })
+}
