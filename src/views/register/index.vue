@@ -1,7 +1,9 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <img src="@/assets/logo.png" alt="logo" class="login-logo"/>
+      <div class="login-brand">
+        <img src="@/assets/logo-full.png" alt="壹倍科技 ALPHABETTER" class="login-logo"/>
+      </div>
       <el-form ref="f" :model="form" label-position="top" class="login-form" :rules="rules">
         <el-form-item :label="T('Username')" prop="username">
           <el-input v-model="form.username" class="login-input"></el-input>
@@ -131,11 +133,20 @@ h1 {
   margin-left: 0;
 }
 
+.login-brand {
+  display: inline-block;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 auto 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+
 .login-logo {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 20px;
+  height: 120px;
+  width: auto;
   display: block;
+  margin: 0 auto;
 }
 
 .el-form-item {
