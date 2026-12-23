@@ -7,8 +7,11 @@ import vue from '@vitejs/plugin-vue'
 const NODE_ENV = process.env.NODE_ENV || 'development'
 const envFile = `.env.${NODE_ENV}`
 const envConfig = dotenv.parse(fs.readFileSync(envFile))
+// 已存在的环境变量优先，便于预览时用 VITE_SERVER_PATH 指向线上 API
 for (const k in envConfig) {
-  process.env[k] = envConfig[k]
+  if (!(k in process.env)) {
+    process.env[k] = envConfig[k]
+  }
 }
 
 let alias = {

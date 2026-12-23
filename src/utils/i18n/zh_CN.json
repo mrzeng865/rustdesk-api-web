@@ -72,7 +72,13 @@
     "One": "主机名"
   },
   "Alias": {
-    "One": "别名"
+    "One": "设备名称"
+  },
+  "RemoteId": {
+    "One": "远程ID"
+  },
+  "Ungrouped": {
+    "One": "未分组"
   },
   "Hash": {
     "One": "哈希"
@@ -547,5 +553,17 @@
   },
   "Remark": {
     "One": "备注"
+  },
+  "PleaseSelect": {
+    "One": "请选择"
+  },
+  "SelectAll": {
+    "One": "全选"
+  },
+  "ClearAll": {
+    "One": "清空"
+  },
+  "MultiUserToMyAddressBook": {
+    "One": "地址簿集合按用户隔离，多选用户时只能添加到各自的「我的地址簿」"
   }
 }

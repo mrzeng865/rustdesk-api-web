@@ -72,7 +72,13 @@
     "One": "호스트 이름"
   },
   "Alias": {
-    "One": "별명"
+    "One": "장치 이름"
+  },
+  "RemoteId": {
+    "One": "원격 ID"
+  },
+  "Ungrouped": {
+    "One": "미분류"
   },
   "Hash": {
     "One": "해시"

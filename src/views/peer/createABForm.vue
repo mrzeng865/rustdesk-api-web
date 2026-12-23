@@ -17,14 +17,20 @@
         <el-option v-for="c in collectionListResForUpdate.list" :key="c.id" :label="c.name" :value="c.id"></el-option>
       </el-select>
     </el-form-item>
-    <el-form-item label="ID" prop="id" required>
+    <el-form-item :label="T('RemoteId')" prop="id" required>
       <el-input v-model="ABFormData.id"></el-input>
-    </el-form-item>
-    <el-form-item :label="T('Username')" prop="username">
-      <el-input v-model="ABFormData.username"></el-input>
     </el-form-item>
     <el-form-item :label="T('Alias')" prop="alias">
       <el-input v-model="ABFormData.alias"></el-input>
+    </el-form-item>
+    <el-form-item :label="T('Group')" prop="group_id">
+      <el-select v-model="ABFormData.group_id" clearable>
+        <el-option :value="0" :label="T('Ungrouped')"></el-option>
+        <el-option v-for="g in groupListRes.list" :key="g.id" :label="g.name" :value="g.id"></el-option>
+      </el-select>
+    </el-form-item>
+    <el-form-item :label="T('Username')" prop="username">
+      <el-input v-model="ABFormData.username"></el-input>
     </el-form-item>
     <el-form-item :label="T('Hostname')" prop="hostname">
       <el-input v-model="ABFormData.hostname"></el-input>
@@ -81,8 +87,11 @@
     changeCollectionForUpdate,
     collectionListResForUpdate,
     tagListRes,
+    groupListRes,
+    getGroupList,
     fromPeer,
   } = useABRepositories('admin')
+  onMounted(getGroupList)
   onMounted(() => {
     fromPeer(props.peer)
     console.log(collectionListResForUpdate)

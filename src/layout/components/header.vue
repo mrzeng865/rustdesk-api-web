@@ -5,7 +5,7 @@
   </el-icon>
   <div class="header-logo">
     <img :src="setting.logo" alt="" class="logo">
-    <div class="title">{{setting.title}}</div>
+    <div class="title">{{ brandTitle }}</div>
   </div>
   <Setting></Setting>
 </template>
@@ -15,6 +15,7 @@
   import HeaderMenu from '@/layout/components/menu/index.vue'
   import Setting from '@/layout/components/setting/index.vue'
   import { useAppStore } from '@/store/app'
+  import { useUserStore } from '@/store/user'
   import GTags from '@/layout/components/tags/index.vue'
 
   export default defineComponent({
@@ -25,12 +26,21 @@
     watch: {},
     setup (props) {
       const appStore = useAppStore()
+      const userStore = useUserStore()
       const setting = computed(() => appStore.setting)
+      // 顶栏固定显示品牌名 + 当前登录用户名。
+      // 不使用 setting.title：它会被后端 admin 接口返回的 title 覆盖
+      // （RUSTDESK_API_ADMIN_TITLE），写死在前端常量里会被盖掉。
+      const brandTitle = computed(() => {
+        const name = userStore.username || userStore.nickname
+        return name ? `壹倍科技 · ${name}` : '壹倍科技'
+      })
       const expandOrFoldSlider = () => {
         appStore.sideCollapse()
       }
       return {
         setting,
+        brandTitle,
         expandOrFoldSlider,
       }
     },

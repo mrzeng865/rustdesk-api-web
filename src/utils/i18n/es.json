@@ -72,7 +72,13 @@
     "One": "Nombre del host"
   },
   "Alias": {
-    "One": "Alias"
+    "One": "Nombre del dispositivo"
+  },
+  "RemoteId": {
+    "One": "ID remoto"
+  },
+  "Ungrouped": {
+    "One": "Sin grupo"
   },
   "Hash": {
     "One": "Hash"

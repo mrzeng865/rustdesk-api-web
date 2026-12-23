@@ -2,14 +2,23 @@
   <div>
     <el-card class="list-query" shadow="hover">
       <el-form inline label-width="120px">
+        <el-form-item :label="T('Alias')">
+          <el-input v-model="listQuery.alias" clearable></el-input>
+        </el-form-item>
+        <el-form-item :label="T('Group')">
+          <el-select v-model="listQuery.group_id" clearable>
+            <el-option :value="0" :label="T('Ungrouped')"></el-option>
+            <el-option v-for="g in groupListRes.list" :key="g.id" :label="g.name" :value="g.id"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="T('RemoteId')">
+          <el-input v-model="listQuery.id" clearable></el-input>
+        </el-form-item>
         <el-form-item :label="T('AddressBookName')">
           <el-select v-model="listQuery.collection_id" clearable>
             <el-option :value="0" :label="T('MyAddressBook')"></el-option>
             <el-option v-for="c in collectionListRes.list" :key="c.id" :label="c.name" :value="c.id"></el-option>
           </el-select>
-        </el-form-item>
-        <el-form-item :label="T('Id')">
-          <el-input v-model="listQuery.id" clearable></el-input>
         </el-form-item>
         <el-form-item :label="T('Username')">
           <el-input v-model="listQuery.username" clearable></el-input>
@@ -27,7 +36,15 @@
     <el-card class="list-body" shadow="hover">
       <el-table :data="listRes.list" v-loading="listRes.loading" border @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" align="center"></el-table-column>
-        <el-table-column prop="id" label="ID" align="center" width="200">
+        <!-- 列顺序：设备名称(别名) → 组 → 远程ID → 标签 → 其余 -->
+        <el-table-column prop="alias" :label="T('Alias')" align="center" min-width="140" show-overflow-tooltip/>
+        <el-table-column prop="group_id" :label="T('Group')" align="center" width="130">
+          <template #default="{row}">
+            <el-tag v-if="row.group_id">{{ row.group_name || groupListRes.list.find(g => g.id === row.group_id)?.name }}</el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="id" :label="T('RemoteId')" align="center" width="200">
           <template #default="{row}">
             <div>
               <PlatformIcons :name="platformList.find(p=>p.label===row.platform)?.icon" style="width: 20px;height: 20px;display: inline-block" color="var(--basicBlack)"/>
@@ -38,19 +55,18 @@
             </div>
           </template>
         </el-table-column>
+        <el-table-column prop="tags" :label="T('Tags')" align="center"/>
         <el-table-column prop="collection_id" :label="T('AddressBookName')" align="center" width="150">
           <template #default="{row}">
             <span v-if="row.collection_id === 0">{{ T('MyAddressBook') }}</span>
             <span v-else>{{ collectionListRes.list.find(c => c.id === row.collection_id)?.name }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="username" :label="T('Username')" align="center" width="150"/>
-        <el-table-column prop="hostname" :label="T('Hostname')" align="center" width="150"/>
+        <el-table-column prop="username" :label="T('Username')" align="center" width="150" show-overflow-tooltip/>
+        <el-table-column prop="hostname" :label="T('Hostname')" align="center" width="150" show-overflow-tooltip/>
         <!--        <el-table-column prop="platform" :label="T('Platform')" align="center" width="120"/>-->
-        <el-table-column prop="tags" :label="T('Tags')" align="center"/>
         <!--        <el-table-column prop="created_at" label="创建时间" align="center"/>-->
         <!--        <el-table-column prop="updated_at" label="更新时间" align="center"/>-->
-        <el-table-column prop="alias" :label="T('Alias')" align="center" width="150"/>
         <el-table-column prop="peer.version" :label="T('Version')" align="center" width="100"/>
         <el-table-column prop="hash" :label="T('Hash')" align="center" width="150" show-overflow-tooltip/>
         <el-table-column :label="T('Actions')" align="center" class-name="table-actions" width="600" fixed="right">
@@ -81,14 +97,20 @@
             <el-option v-for="c in collectionListResForUpdate.list" :key="c.id" :label="c.name" :value="c.id"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="ID" prop="id" required>
+        <el-form-item :label="T('RemoteId')" prop="id" required>
           <el-input v-model="formData.id"></el-input>
-        </el-form-item>
-        <el-form-item :label="T('Username')" prop="username">
-          <el-input v-model="formData.username"></el-input>
         </el-form-item>
         <el-form-item :label="T('Alias')" prop="alias">
           <el-input v-model="formData.alias"></el-input>
+        </el-form-item>
+        <el-form-item :label="T('Group')" prop="group_id">
+          <el-select v-model="formData.group_id" clearable>
+            <el-option :value="0" :label="T('Ungrouped')"></el-option>
+            <el-option v-for="g in groupListRes.list" :key="g.id" :label="g.name" :value="g.id"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="T('Username')" prop="username">
+          <el-input v-model="formData.username"></el-input>
         </el-form-item>
         <el-form-item :label="T('Hash')" prop="hash">
           <el-input v-model="formData.hash"></el-input>
@@ -206,12 +228,15 @@
     changeCollectionForUpdate,
     getCollectionListForUpdate,
     collectionListResForUpdate,
+    groupListRes,
+    getGroupList,
     // collectionListQuery,
 
   } = useRepositories('my')
 
   onMounted(getCollectionList)
   onMounted(getCollectionListForUpdate)
+  onMounted(getGroupList)
   onMounted(getList)
   onActivated(getList)
 

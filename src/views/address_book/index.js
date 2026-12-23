@@ -6,10 +6,16 @@ import { T } from '@/utils/i18n'
 import { useRepositories as useCollectionRepositories } from '@/views/address_book/collection'
 import { useRepositories as useTagRepositories } from '@/views/tag/index'
 import { simpleData } from '@/api/peer'
+import { list as admin_group_list } from '@/api/device_group'
+import { list as my_group_list } from '@/api/my/device_group'
 
 const apis = {
   admin: { list: admin_list, remove: admin_remove, update: admin_update, create: admin_create },
   my: { list: my_list, remove: my_remove, create: my_create, update: my_update },
+}
+const groupApis = {
+  admin: admin_group_list,
+  my: my_group_list,
 }
 
 export function useRepositories (api_type = 'my') {
@@ -31,11 +37,36 @@ export function useRepositories (api_type = 'my') {
     username: null,
     hostname: null,
     collection_id: null,
+    alias: null,
+    group_id: null,
   })
+
+  // 清理查询参数：group_id 为 null/'' 时必须整个删掉，保留 0（未分组）
+  const cleanQuery = (q) => {
+    const params = { ...q }
+    if (params.group_id === null || params.group_id === undefined || params.group_id === '') {
+      delete params.group_id
+    }
+    return params
+  }
+
+  // 设备组列表（用于筛选与展示）
+  const groupListRes = reactive({
+    list: [], total: 0, loading: false,
+  })
+  const getGroupList = async () => {
+    groupListRes.loading = true
+    const res = await groupApis[api_type]({ page: 1, page_size: 9999 }).catch(_ => false)
+    groupListRes.loading = false
+    if (res) {
+      groupListRes.list = res.data.list
+      groupListRes.total = res.data.total
+    }
+  }
 
   const getList = async () => {
     listRes.loading = true
-    const res = await apis[api_type].list(listQuery).catch(_ => false)
+    const res = await apis[api_type].list(cleanQuery(listQuery)).catch(_ => false)
     listRes.loading = false
     if (res) {
       const ids = res.data.list.map(item => item.id)
@@ -107,6 +138,7 @@ export function useRepositories (api_type = 'my') {
     user_ids: [],
     'username': '',
     collection_id: null,
+    group_id: null,
   })
   const {
     listRes: collectionListResForUpdate,
@@ -152,6 +184,7 @@ export function useRepositories (api_type = 'my') {
     formData.tags = []
     formData.user_id = null
     formData.username = ''
+    formData.group_id = null
 
   }
   const submit = async () => {
@@ -197,6 +230,9 @@ export function useRepositories (api_type = 'my') {
     formData.id = peer.id
     formData.username = peer.username
     formData.hostname = peer.hostname
+    //设备名称(别名)与设备组一并带到地址簿
+    formData.alias = peer.alias || ''
+    formData.group_id = peer.group_id || 0
     //匹配os
     if (peer.os.indexOf('windows') !== -1) {
       formData.platform = platformList.find(item => item.label === 'Windows').value
@@ -219,6 +255,9 @@ export function useRepositories (api_type = 'my') {
     getCollectionList,
     collectionListRes,
     changeQueryUser,
+
+    groupListRes,
+    getGroupList,
 
     platformList,
 

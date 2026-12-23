@@ -2,7 +2,10 @@
   <div>
     <el-card class="list-query" shadow="hover">
       <el-form inline label-width="150px">
-        <el-form-item label="ID">
+        <el-form-item :label="T('Alias')">
+          <el-input v-model="listQuery.alias" clearable/>
+        </el-form-item>
+        <el-form-item :label="T('RemoteId')">
           <el-input v-model="listQuery.id" clearable/>
         </el-form-item>
         <el-form-item :label="T('Hostname')">
@@ -31,13 +34,15 @@
     <el-card class="list-body" shadow="hover">
       <el-table :data="listRes.list" v-loading="listRes.loading" border size="small" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column prop="id" label="ID" align="center" width="150">
+        <!-- 列顺序：设备名称(别名) → 远程ID → 其余 -->
+        <el-table-column prop="alias" :label="T('Alias')" align="center" min-width="130" show-overflow-tooltip/>
+        <el-table-column prop="id" :label="T('RemoteId')" align="center" width="150">
           <template #default="{row}">
             <span>{{ row.id }} <el-icon @click="handleClipboard(row.id, $event)"><CopyDocument/></el-icon></span>
           </template>
         </el-table-column>
         <el-table-column prop="cpu" label="CPU" align="center" width="100" show-overflow-tooltip/>
-        <el-table-column prop="hostname" :label="T('Hostname')" align="center" width="120"/>
+        <el-table-column prop="hostname" :label="T('Hostname')" align="center" width="120" show-overflow-tooltip/>
         <el-table-column prop="memory" :label="T('Memory')" align="center" width="120"/>
         <el-table-column prop="os" :label="T('Os')" align="center" width="120" show-overflow-tooltip/>
         <el-table-column prop="last_online_time" :label="T('LastOnlineTime')" align="center" min-width="120">
@@ -48,10 +53,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="last_online_ip" :label="T('LastOnlineIp')" align="center" min-width="120"/>
-        <el-table-column prop="username" :label="T('Username')" align="center" width="120"/>
+        <el-table-column prop="username" :label="T('Username')" align="center" width="120" show-overflow-tooltip/>
         <el-table-column prop="uuid" :label="T('Uuid')" align="center" width="120" show-overflow-tooltip/>
         <el-table-column prop="version" :label="T('Version')" align="center" width="80"/>
-        <el-table-column prop="alias" :label="T('Alias')" align="center" width="80"/>
         <el-table-column prop="created_at" :label="T('CreatedAt')" align="center" width="150"/>
         <el-table-column prop="updated_at" :label="T('UpdatedAt')" align="center" width="150"/>
         <el-table-column :label="T('Actions')" align="center" width="500" class-name="table-actions" fixed="right">
@@ -76,7 +80,7 @@
     </el-card>
     <el-dialog v-model="formVisible" :title="T('Information')" width="800" :style="{ textAlign: 'center' }">
       <el-form class="dialog-form" ref="form" :model="formData" label-width="120px">
-        <el-form-item label="ID" prop="id">
+        <el-form-item :label="T('RemoteId')" prop="id">
           <el-input v-model="formData.id" disabled></el-input>
         </el-form-item>
         <el-form-item :label="T('Username')" prop="username">
@@ -111,14 +115,20 @@
             <el-option v-for="c in collectionListResForUpdate.list" :key="c.id" :label="c.name" :value="c.id"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="ID" prop="id" required>
+        <el-form-item :label="T('RemoteId')" prop="id" required>
           <el-input v-model="ABFormData.id"></el-input>
-        </el-form-item>
-        <el-form-item :label="T('Username')" prop="username">
-          <el-input v-model="ABFormData.username"></el-input>
         </el-form-item>
         <el-form-item :label="T('Alias')" prop="alias">
           <el-input v-model="ABFormData.alias"></el-input>
+        </el-form-item>
+        <el-form-item :label="T('Group')" prop="group_id">
+          <el-select v-model="ABFormData.group_id" clearable>
+            <el-option :value="0" :label="T('Ungrouped')"></el-option>
+            <el-option v-for="g in groupListRes.list" :key="g.id" :label="g.name" :value="g.id"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="T('Username')" prop="username">
+          <el-input v-model="ABFormData.username"></el-input>
         </el-form-item>
         <el-form-item :label="T('Hostname')" prop="hostname">
           <el-input v-model="ABFormData.hostname"></el-input>
@@ -203,6 +213,7 @@
     time_ago: null,
     id: '',
     hostname: '',
+    alias: '',
   })
 
   const getList = async () => {
@@ -309,10 +320,13 @@
     getCollectionListForUpdate,
     tagListRes,
     changeCollectionForUpdate,
+    groupListRes,
+    getGroupList,
     submit: ABSubmit,
     fromPeer,
   } = useABRepositories('my')
   onMounted(getCollectionListForUpdate)
+  onMounted(getGroupList)
   const toAddressBook = (peer) => {
     fromPeer(peer)
     ABFormVisible.value = true

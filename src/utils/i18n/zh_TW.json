@@ -72,7 +72,13 @@
     "One": "主機名"
   },
   "Alias": {
-    "One": "別名"
+    "One": "設備名稱"
+  },
+  "RemoteId": {
+    "One": "遠端ID"
+  },
+  "Ungrouped": {
+    "One": "未分組"
   },
   "Hash": {
     "One": "雜湊"
@@ -547,5 +553,17 @@
   },
   "Remark": {
     "One": "備註"
+  },
+  "PleaseSelect": {
+    "One": "請選擇"
+  },
+  "SelectAll": {
+    "One": "全選"
+  },
+  "ClearAll": {
+    "One": "清空"
+  },
+  "MultiUserToMyAddressBook": {
+    "One": "地址簿集合依使用者隔離，多選使用者時只能加入各自的「我的地址簿」"
   }
 }

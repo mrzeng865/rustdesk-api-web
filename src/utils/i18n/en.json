@@ -72,7 +72,13 @@
     "One": "Hostname"
   },
   "Alias": {
-    "One": "Alias"
+    "One": "Device Name"
+  },
+  "RemoteId": {
+    "One": "Remote ID"
+  },
+  "Ungrouped": {
+    "One": "Ungrouped"
   },
   "Hash": {
     "One": "Hash"
@@ -531,5 +537,17 @@
   },
   "Remark": {
     "One": "Remark"
+  },
+  "PleaseSelect": {
+    "One": "Please select"
+  },
+  "SelectAll": {
+    "One": "Select all"
+  },
+  "ClearAll": {
+    "One": "Clear"
+  },
+  "MultiUserToMyAddressBook": {
+    "One": "Address book collections are per-user. With multiple users selected, devices are added to each user's \"My Address Book\"."
   }
 }

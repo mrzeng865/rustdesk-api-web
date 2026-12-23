@@ -1,8 +1,22 @@
 <template>
   <div>
     <el-card class="list-query" shadow="hover">
-      <el-form inline label-width="60px">
-        <el-form-item label="ID">
+      <el-form inline label-width="80px">
+        <el-form-item :label="T('Alias')">
+          <el-input v-model="listQuery.alias" clearable/>
+        </el-form-item>
+        <el-form-item :label="T('Group')">
+          <el-select v-model="listQuery.group_id" clearable>
+            <el-option :value="0" :label="T('Ungrouped')"/>
+            <el-option
+                v-for="item in groupListRes.list"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="T('RemoteId')">
           <el-input v-model="listQuery.id" clearable/>
         </el-form-item>
         <el-form-item :label="T('Hostname')">
@@ -69,13 +83,13 @@
       <el-table :data="listRes.list" v-loading="listRes.loading" border size="small" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center"/>
         <template v-for="c in visibleColumns.filter(cc => cc.visible)" :key="c">
-          <el-table-column v-if="c.name==='id'" prop="id" label="ID" align="center" width="150">
+          <el-table-column v-if="c.name==='id'" prop="id" :label="T('RemoteId')" align="center" width="150">
             <template #default="{row}">
               <span>{{ row.id }} <el-icon @click="handleClipboard(row.id, $event)"><CopyDocument/></el-icon></span>
             </template>
           </el-table-column>
           <el-table-column v-if="c.name==='cpu'" prop="cpu" label="CPU" align="center" width="100" show-overflow-tooltip/>
-          <el-table-column v-if="c.name==='hostname'" prop="hostname" :label="T('Hostname')" align="center" width="120"/>
+          <el-table-column v-if="c.name==='hostname'" prop="hostname" :label="T('Hostname')" align="center" width="120" show-overflow-tooltip/>
           <el-table-column v-if="c.name==='memory'" prop="memory" :label="T('Memory')" align="center" width="120"/>
           <el-table-column v-if="c.name==='os'" prop="os" :label="T('Os')" align="center" width="120" show-overflow-tooltip/>
           <el-table-column v-if="c.name==='last_online_time'" prop="last_online_time" :label="T('LastOnlineTime')" align="center" min-width="120">
@@ -86,7 +100,7 @@
             </template>
           </el-table-column>
           <el-table-column v-if="c.name==='last_online_ip'" prop="last_online_ip" :label="T('LastOnlineIp')" align="center" min-width="120"/>
-          <el-table-column v-if="c.name==='username'" prop="username" :label="T('Username')" align="center" width="120"/>
+          <el-table-column v-if="c.name==='username'" prop="username" :label="T('Username')" align="center" width="120" show-overflow-tooltip/>
           <el-table-column v-if="c.name==='group_id'" prop="group_id" :label="T('Group')" align="center" width="120">
             <template #default="{row}">
               <span v-if="row.group_id"> <el-tag>{{ groupListRes.list?.find(g => g.id === row.group_id)?.name }} </el-tag> </span>
@@ -95,7 +109,7 @@
           </el-table-column>
           <el-table-column v-if="c.name==='uuid'" prop="uuid" :label="T('Uuid')" align="center" width="120" show-overflow-tooltip/>
           <el-table-column v-if="c.name==='version'" prop="version" :label="T('Version')" align="center" width="80"/>
-          <el-table-column v-if="c.name==='alias'" prop="alias" :label="T('Alias')" align="center" width="80"/>
+          <el-table-column v-if="c.name==='alias'" prop="alias" :label="T('Alias')" align="center" min-width="130" show-overflow-tooltip/>
           <el-table-column v-if="c.name==='created_at'" prop="created_at" :label="T('CreatedAt')" align="center" width="150"/>
           <el-table-column v-if="c.name==='updated_at'" prop="updated_at" :label="T('UpdatedAt')" align="center" width="150"/>
         </template>
@@ -122,7 +136,7 @@
     </el-card>
     <el-dialog v-model="formVisible" :title="!formData.row_id?T('Create'):T('Update')" width="800">
       <el-form class="dialog-form" ref="form" :model="formData" label-width="120px">
-        <el-form-item label="ID" prop="id" required>
+        <el-form-item :label="T('RemoteId')" prop="id" required>
           <el-input v-model="formData.id"></el-input>
         </el-form-item>
         <el-form-item :label="T('Group')" prop="group_id">
@@ -172,21 +186,41 @@
 
     <el-dialog v-model="batchABFormVisible" width="800" :title="T('Create')">
       <el-form class="dialog-form" ref="form" :model="batchABFormData" label-width="120px">
-        <el-form-item :label="T('Owner')" prop="user_id" required>
-          <el-select v-model="batchABFormData.user_id" @change="changeUserForBatchCreateAB">
-            <el-option
-                v-for="item in allUsers"
-                :key="item.id"
-                :label="item.username"
-                :value="item.id"
-            ></el-option>
-          </el-select>
+        <el-form-item :label="T('Owner')" prop="user_ids" required>
+          <div style="display:flex;gap:8px;align-items:center;width:100%">
+            <el-select
+                v-model="batchABFormData.user_ids"
+                multiple
+                collapse-tags
+                collapse-tags-tooltip
+                clearable
+                style="flex:1"
+                :placeholder="T('PleaseSelect')"
+                @change="changeUserForBatchCreateAB">
+              <el-option
+                  v-for="item in allUsers"
+                  :key="item.id"
+                  :label="item.username"
+                  :value="item.id"
+              ></el-option>
+            </el-select>
+            <el-button @click="toggleAllUsersForBatchAB">
+              {{ isAllUsersSelected ? T('ClearAll') : T('SelectAll') }}
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item :label="T('AddressBookName')" required prop="collection_id">
-          <el-select v-model="batchABFormData.collection_id" clearable>
+          <el-select
+              v-model="batchABFormData.collection_id"
+              clearable
+              :disabled="batchABFormData.user_ids.length !== 1">
             <el-option :value="0" :label="T('MyAddressBook')"></el-option>
             <el-option v-for="c in collectionListResForBatchCreateAB.list" :key="c.id" :label="c.name" :value="c.id"></el-option>
           </el-select>
+          <div v-if="batchABFormData.user_ids.length > 1"
+               style="font-size:12px;line-height:1.6;color:var(--el-text-color-secondary)">
+            {{ T('MultiUserToMyAddressBook') }}
+          </div>
         </el-form-item>
         <!--        <el-form-item :label="T('Tags')" prop="tags">
                   <el-select v-model="batchABFormData.tags" multiple>
@@ -281,11 +315,24 @@
     hostname: '',
     username: '',
     ip: '',
+    alias: '',
+    group_id: null,
   })
+
+  // 清理查询参数：group_id 为 null/'' 时必须整个删掉。
+  // 后端用 *int 接收，收到空字符串会绑定失败报 101 ParamsError；
+  // 而 0 是有意义的值（未分组），不能一并过滤。
+  const cleanQuery = () => {
+    const q = { ...listQuery }
+    if (q.group_id === null || q.group_id === undefined || q.group_id === '') {
+      delete q.group_id
+    }
+    return q
+  }
 
   const getList = async () => {
     listRes.loading = true
-    const res = await list(listQuery).catch(_ => false)
+    const res = await list(cleanQuery()).catch(_ => false)
     listRes.loading = false
     if (res) {
       listRes.list = res.data.list
@@ -386,7 +433,7 @@
   ])
 
   const toExport = async () => {
-    const q = { ...listQuery }
+    const q = cleanQuery()
     q.page_size = 10000
     q.page = 1
     const res = await list(q).catch(_ => false)
@@ -491,13 +538,35 @@
     getList: getCollectionListForBatchCreateAB,
   } = useCollectionRepositories('admin')
   collectionListQueryForBatchCreateAB.page_size = 9999
-  const changeUserForBatchCreateAB = (val) => {
+  // 地址簿集合是按用户隔离的，所以只有选中单个用户时才能选具体集合；
+  // 多选（含全选）时统一落到各自的「我的地址簿」。
+  const changeUserForBatchCreateAB = () => {
+    const ids = batchABFormData.value.user_ids || []
     batchABFormData.value.collection_id = 0
-    collectionListQueryForBatchCreateAB.user_id = val
-    getCollectionListForBatchCreateAB()
+    if (ids.length === 1) {
+      collectionListQueryForBatchCreateAB.user_id = ids[0]
+      getCollectionListForBatchCreateAB()
+    } else {
+      collectionListResForBatchCreateAB.list = []
+    }
+  }
+  const isAllUsersSelected = computed(() => {
+    return allUsers.value.length > 0 && batchABFormData.value.user_ids.length === allUsers.value.length
+  })
+  const toggleAllUsersForBatchAB = () => {
+    if (isAllUsersSelected.value) {
+      batchABFormData.value.user_ids = []
+    } else {
+      batchABFormData.value.user_ids = allUsers.value.map(u => u.id)
+    }
+    changeUserForBatchCreateAB()
   }
   const batchABFormVisible = ref(false)
   const toBatchAddToAB = () => {
+    // 每次打开都重置，避免上一次的全选状态导致误批量分配
+    batchABFormData.value.user_ids = []
+    batchABFormData.value.collection_id = 0
+    collectionListResForBatchCreateAB.list = []
     batchABFormVisible.value = true
   }
   const batchABFormData = ref({
@@ -505,6 +574,7 @@
     tags: [],
     peer_ids: [],
     user_id: null,
+    user_ids: [],
   })
   const submitBatchAddToAB = async () => {
     if (multipleSelection.value.length === 0) {
@@ -516,8 +586,19 @@
       ElMessage.warning(T('PleaseSelectData'))
       return false
     }
+    if (!batchABFormData.value.user_ids.length) {
+      ElMessage.warning(T('PleaseSelect') + T('Owner'))
+      return false
+    }
 
-    const res = await batchCreateFromPeers(batchABFormData.value).catch(_ => false)
+    const res = await batchCreateFromPeers({
+      collection_id: batchABFormData.value.collection_id,
+      tags: batchABFormData.value.tags,
+      peer_ids: batchABFormData.value.peer_ids,
+      // user_id 保留首个，兼容未升级的后端；user_ids 为新字段
+      user_id: batchABFormData.value.user_ids[0],
+      user_ids: batchABFormData.value.user_ids,
+    }).catch(_ => false)
     if (res) {
       ElMessage.success(T('OperationSuccess'))
       batchABFormVisible.value = false
@@ -526,28 +607,32 @@
   // 批量添加到地址簿 end
 
   const columnSettingVisible = ref(false)
+  // 列顺序：设备名称(别名) → 组 → 远程ID → 其余
   const allColumns = ref([
-    { name: 'id', visible: true, label: 'Id' },
-    { name: 'cpu', visible: true, label: 'Cpu' },
+    { name: 'alias', visible: true, label: 'Alias' },
+    { name: 'group_id', visible: true, label: 'Group' },
+    { name: 'id', visible: true, label: 'RemoteId' },
     { name: 'hostname', visible: true, label: 'Hostname' },
-    { name: 'memory', visible: true, label: 'Memory' },
-    { name: 'os', visible: true, label: 'Os' },
+    { name: 'username', visible: true, label: 'Username' },
     { name: 'last_online_time', visible: true, label: 'LastOnlineTime' },
     { name: 'last_online_ip', visible: true, label: 'LastOnlineIp' },
-    { name: 'username', visible: true, label: 'Username' },
-    { name: 'group_id', visible: true, label: 'Group' },
-    { name: 'uuid', visible: true, label: 'Uuid' },
+    { name: 'os', visible: true, label: 'Os' },
+    { name: 'cpu', visible: true, label: 'Cpu' },
+    { name: 'memory', visible: true, label: 'Memory' },
     { name: 'version', visible: true, label: 'Version' },
-    { name: 'alias', visible: true, label: 'Alias' },
-    { name: 'created_at', visible: true, label: 'CreatedAt' },
-    { name: 'updated_at', visible: true, label: 'UpdatedAt' },
+    { name: 'uuid', visible: false, label: 'Uuid' },
+    { name: 'created_at', visible: false, label: 'CreatedAt' },
+    { name: 'updated_at', visible: false, label: 'UpdatedAt' },
   ])
-  const visibleColumns = ref(JSON.parse(localStorage.getItem('peer_visible_columns')) || allColumns.value)
+  // 存储键带版本号：列顺序调整后，老用户 localStorage 里的旧顺序不会生效，
+  // 否则必须手动清缓存才能看到新排版。
+  const COLUMN_STORE_KEY = 'peer_visible_columns_v2'
+  const visibleColumns = ref(JSON.parse(localStorage.getItem(COLUMN_STORE_KEY)) || allColumns.value)
   const showColumnSetting = () => {
     columnSettingVisible.value = true
   }
   const saveColumnSetting = () => {
-    localStorage.setItem('peer_visible_columns', JSON.stringify(visibleColumns.value))
+    localStorage.setItem(COLUMN_STORE_KEY, JSON.stringify(visibleColumns.value))
     ElMessage.success(T('OperationSuccess'))
     columnSettingVisible.value = false
   }
